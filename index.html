@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全台空氣品質平均值｜22 縣市 每日・每週・每季・每年</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --ink:#1d2733; --muted:#66727f; --line:#e3e8ee;
+    --accent:#1f6feb; --accent-soft:#e8f0fe;
+    --l1:#3fae5a; --l2:#e6c229; --l3:#f08a24; --l4:#d9483b; --l5:#8e3fa8; --na:#d5dbe1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;line-height:1.5}
+  header{background:linear-gradient(135deg,#123a63,#1f6feb);color:#fff;padding:22px 16px 18px}
+  header h1{margin:0;font-size:1.45rem;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.88;font-size:.92rem}
+  main{max-width:1180px;margin:0 auto;padding:14px 12px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  h2{font-size:1.08rem;margin:0 0 10px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .seg{display:inline-flex;background:#eef2f6;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;padding:7px 13px;border-radius:8px;font:inherit;font-size:.95rem;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .lbl{font-size:.82rem;color:var(--muted);margin-right:2px}
+  .pick{display:flex;align-items:center;gap:6px}
+  .pick button{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;font-size:1rem;cursor:pointer}
+  .pick button:disabled{opacity:.35;cursor:default}
+  select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fff;max-width:260px}
+  label.chk{font-size:.9rem;color:var(--muted);display:flex;gap:5px;align-items:center;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:#f7f9fb;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+  .stat .k{font-size:.8rem;color:var(--muted)}
+  .stat .v{font-size:1.45rem;font-weight:800;margin-top:2px}
+  .stat .s{font-size:.8rem;color:var(--muted)}
+  .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap}
+  .badge{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.72rem;background:#fff3d6;color:#8a5a00;margin-left:6px;vertical-align:middle}
+  .cov{font-size:.82rem;color:var(--muted)}
+  /* ranking */
+  .rank{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 22px}
+  .r{display:grid;grid-template-columns:26px 62px 1fr 92px 58px;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px dashed var(--line);font-size:.92rem}
+  .r .n{color:var(--muted);font-size:.8rem;text-align:right}
+  .r .nm{font-weight:700}
+  .r .nm small{display:block;font-weight:400;color:var(--muted);font-size:.72rem;line-height:1}
+  .bar{height:12px;background:#eef2f6;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px}
+  .r .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .r .val small{font-weight:400;color:var(--muted);font-size:.72rem}
+  .r .d{font-size:.78rem;text-align:right;font-variant-numeric:tabular-nums}
+  .up{color:#c0392b}.dn{color:#1e8e3e}
+  /* heatmap */
+  .hm-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table.hm{border-collapse:separate;border-spacing:0;font-size:.8rem;min-width:100%}
+  table.hm th,table.hm td{padding:5px 6px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+  table.hm thead th{position:sticky;top:0;background:#f7f9fb;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);cursor:pointer}
+  table.hm thead th.sel{color:var(--accent);background:var(--accent-soft)}
+  table.hm td.c{position:sticky;left:0;background:#fff;text-align:left;font-weight:700;border-right:1px solid var(--line);z-index:1}
+  table.hm tr.reg td,table.hm tr.reg td.c{background:#f7f9fb;text-align:left;color:var(--muted);font-size:.75rem;padding:3px 8px;font-weight:700}
+  table.hm tr.avg td{border-top:2px solid var(--line);font-weight:800}
+  table.hm td.v{cursor:pointer;color:#1d2733}
+  table.hm td.v.sel{outline:2px solid var(--accent);outline-offset:-2px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend b{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-size:.9rem;text-decoration:none;cursor:pointer}
+  .btn.fill{background:var(--accent);color:#fff}
+  .windy{width:100%;height:440px;border:0;border-radius:10px;background:#dfe6ee}
+  .note{font-size:.83rem;color:var(--muted)}
+  .note li{margin:3px 0}
+  #msg{font-size:.85rem;color:var(--muted)}
+  @media (max-width:860px){
+    .rank{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .windy{height:360px}
+  }
+  @media (max-width:420px){
+    .r{grid-template-columns:22px 56px 1fr 78px 50px;gap:6px;font-size:.86rem}
+    .seg button{padding:6px 10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>全台空氣品質平均值・22 縣市</h1>
+  <p>每日、每週、每季、每年平均｜資料：Copernicus CAMS 大氣模式（與 windy.com 空品圖層同源）</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <span class="lbl">污染物</span>
+        <div class="seg" id="segVar"></div>
+      </div>
+      <div class="row">
+        <span class="lbl">期間</span>
+        <div class="seg" id="segPer"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <div class="pick">
+        <button id="prev" title="上一期">‹</button>
+        <select id="perSel"></select>
+        <button id="next" title="下一期">›</button>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="mainland"> 全台平均只算本島（不含澎金馬）</label>
+        <span id="msg">載入中…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 id="sumTitle">摘要</h2>
+    <div class="stats" id="stats"></div>
+    <div class="cov" id="cov" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0" id="rankTitle">各縣市排名</h2>
+      <div class="row">
+        <div class="seg" id="segSort"></div>
+        <button class="btn" id="csv">下載 CSV</button>
+      </div>
+    </div>
+    <div class="rank" id="rank"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="hmTitle">各縣市歷期比較</h2>
+    <div class="note" style="margin:-4px 0 8px">點欄位標題或格子可切換到該期。</div>
+    <div class="hm-wrap"><table class="hm" id="hm"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">windy.com 即時空品地圖</h2>
+      <div class="row">
+        <a class="btn fill" id="wLink" target="_blank" rel="noopener">在 windy.com 開啟</a>
+      </div>
+    </div>
+    <iframe class="windy" id="windy" title="windy.com 空氣品質地圖" loading="lazy"></iframe>
+    <div class="note" style="margin-top:6px">windy.com 只顯示即時與未來幾天的預報，沒有歷史平均。本頁的每日／週／季／年平均是用同一套 CAMS 模式的歷史資料算出來的。</div>
+  </section>
+
+  <section class="card note">
+    <h2>資料說明</h2>
+    <ul>
+      <li><b>資料來源：</b>Copernicus 大氣監測服務（CAMS）全球模式，透過 Open-Meteo 免費 API 取得。CAMS 也是 windy.com 空品圖層使用的模式。資料從 2022-08-01 開始。</li>
+      <li><b>計算方式：</b>先把每小時數值平均成每日值（台灣時間，至少 18 小時有資料才算），再把每日值平均成週、季、年。週從星期一開始。全台平均是 22 縣市（或本島 19 縣市）各算一份、等權平均，不依人口加權。</li>
+      <li><b>代表點：</b>每個縣市取縣市政府附近一個點。模式格點大約 40 公里，相鄰縣市常落在同一格點而<b>數值完全相同</b>（例如臺北市／新北市／基隆市、嘉義市／嘉義縣、臺南市／高雄市／屏東縣），也看不出單一工業區或路口的差異；適合看全台大趨勢與區域差別，不適合細比相鄰縣市。</li>
+      <li><b>與環境部測站的差別：</b>這是模式估計值，不是測站實測值，數字會與環境部空品監測網不同（通常趨勢一致）。要查官方實測請到 <a href="https://airtw.moenv.gov.tw/" target="_blank" rel="noopener">環境部空氣品質監測網</a>。</li>
+      <li><b>顏色等級：</b>參考環境部 AQI 的分級門檻（PM2.5、PM10 用 24 小時值；O₃、NO₂ 換算為 μg/m³ 後套用），用在週、季、年平均時僅供比較參考。PM2.5 年平均國家標準為 15 μg/m³，WHO 建議值為 5 μg/m³。</li>
+      <li>最近幾天的資料在開啟頁面時即時補上；今天之後的日期是 <span class="badge" style="margin:0">預報</span>，不計入週、季、年平均。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const VARS = {
+  pm2_5:{name:'PM2.5', unit:'μg/m³', br:[12.4,30.4,50.4,125.4], std:{v:15,t:'年平均國家標準 15'}},
+  pm10:{name:'PM10', unit:'μg/m³', br:[30,75,190,354], std:{v:50,t:'年平均國家標準 50'}},
+  ozone:{name:'O₃ 臭氧', unit:'μg/m³', br:[106,137,167,206]},
+  nitrogen_dioxide:{name:'NO₂ 二氧化氮', unit:'μg/m³', br:[56,188,677,1220]},
+};
+const LV = [['良好','--l1'],['普通','--l2'],['對敏感族群不健康','--l3'],['對所有族群不健康','--l4'],['非常不健康','--l5']];
+const PERS = {day:'每日', week:'每週', quarter:'每季', year:'每年'};
+const HM_N = {day:14, week:12, quarter:8, year:99};
+const MIN_DAYS = {day:1, week:4, quarter:30, year:60};
+const REG_ORDER = ['北部','中部','南部','東部','離島'];
+const LS = 'tw-aq-v1';
+
+let D = null;            // data
+let dates = [];          // ISO date strings
+let TODAY = '';
+const st = Object.assign({v:'pm2_5', p:'day', key:null, sort:'val', main:false}, JSON.parse(localStorage.getItem(LS)||'{}'));
+st.key = null;
+
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = x => x==null ? '—' : x.toFixed(1);
+const iso = d => d.toISOString().slice(0,10);
+const addDays = (s,n) => { const d = new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return iso(d); };
+const md = s => (+s.slice(5,7))+'/'+(+s.slice(8,10));
+function taipeiToday(){ return new Date(Date.now()+8*3600e3).toISOString().slice(0,10); }
+
+function level(v){ if(v==null) return -1; const b=VARS[st.v].br; for(let i=0;i<b.length;i++) if(v<=b[i]) return i; return 4; }
+function color(v){ const l=level(v); return l<0 ? css('--na') : css(LV[l][1]); }
+
+/* ---------- data loading ---------- */
+async function load(){
+  D = await (await fetch('data.json',{cache:'no-cache'})).json();
+  TODAY = taipeiToday();
+  const n = D.vars.pm2_5[0].length;
+  for(let i=0;i<n;i++) dates.push(addDays(D.start,i));
+  D.forecastFrom = null;
+  await fillRecent();
+  $('msg').textContent = '資料更新至 ' + lastObserved() + (D.forecastFrom ? '（另含預報至 '+md(dates[dates.length-1])+'）' : '');
+}
+function lastObserved(){ for(let i=dates.length-1;i>=0;i--) if(dates[i]<=TODAY && D.vars.pm2_5.some(a=>a[i]!=null)) return dates[i]; return D.end; }
+
+async function fillRecent(){
+  const from = addDays(D.end,1), to = addDays(TODAY,3);
+  const ck = 'tw-aq-live-'+from+'-'+to;
+  let res = null;
+  try{ const c = JSON.parse(sessionStorage.getItem(ck)||'null'); if(c && Date.now()-c.t < 3600e3) res = c.r; }catch(e){}
+  if(!res){
+    const q = new URLSearchParams({
+      latitude: D.counties.map(c=>c.lat).join(','), longitude: D.counties.map(c=>c.lon).join(','),
+      hourly: Object.keys(VARS).join(','), timezone:'Asia/Taipei', start_date:from, end_date:to });
+    try{
+      const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?'+q);
+      if(!r.ok) throw new Error(r.status);
+      res = await r.json();
+      try{ sessionStorage.setItem(ck, JSON.stringify({t:Date.now(), r:res})); }catch(e){}
+    }catch(e){ console.warn('即時補資料失敗', e); return; }
+  }
+  if(!Array.isArray(res)) res=[res];
+  // extend date axis
+  for(let d=from; d<=to; d=addDays(d,1)){ dates.push(d); for(const v in VARS) D.vars[v].forEach(a=>a.push(null)); }
+  const base = dates.indexOf(from);
+  res.forEach((loc,ci)=>{
+    const h = loc.hourly, by = {};
+    h.time.forEach((t,i)=>{ (by[t.slice(0,10)] ||= []).push(i); });
+    for(const d in by){
+      const k = base + (Date.parse(d)-Date.parse(from))/864e5;
+      if(k<base || k>=dates.length) continue;
+      for(const v in VARS){
+        const vals = by[d].map(i=>h[v][i]).filter(x=>x!=null);
+        if(vals.length>=18) D.vars[v][ci][k] = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
+      }
+    }
+  });
+  if(to>TODAY) D.forecastFrom = addDays(TODAY,1);
+}
+
+/* ---------- periods ---------- */
+function weekStart(s){ const d=new Date(s+'T00:00:00Z'); const w=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-w); return iso(d); }
+function isoWeek(s){ const d=new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+3-(d.getUTCDay()+6)%7); const y=d.getUTCFullYear(); const j=new Date(Date.UTC(y,0,4)); return [y, 1+Math.round(((d-j)/864e5-3+(j.getUTCDay()+6)%7)/7)]; }
+function keyOf(p,s){
+  if(p==='day') return s;
+  if(p==='week') return weekStart(s);
+  if(p==='quarter') return s.slice(0,4)+'-Q'+(Math.floor((+s.slice(5,7)-1)/3)+1);
+  return s.slice(0,4);
+}
+function periodLen(p,key){
+  if(p==='day') return 1; if(p==='week') return 7;
+  if(p==='quarter'){ const y=+key.slice(0,4), q=+key.slice(-1); return (Date.UTC(y,q*3,1)-Date.UTC(y,q*3-3,1))/864e5; }
+  const y=+key; return (y%4===0&&y%100!==0)||y%400===0 ? 366 : 365;
+}
+function label(p,key,short){
+  if(p==='day'){ const w='日一二三四五六'[new Date(key+'T00:00:00Z').getUTCDay()]; return short? md(key) : key.replace(/-/g,'/')+'（'+w+'）'; }
+  if(p==='week'){ const [y,w]=isoWeek(key); const e=addDays(key,6); return short? md(key)+'起' : y+' 第'+w+'週（'+md(key)+'–'+md(e)+'）'; }
+  return short? key : key+' 年';
+}
+function qLabel(key,short){ const y=key.slice(0,4), q=key.slice(-1); return short? y.slice(2)+' Q'+q : y+' 年第 '+q+' 季'; }
+function plabel(p,key,short){ return p==='quarter' ? qLabel(key,short) : label(p,key,short); }
+
+function periods(p){
+  const list=[], map={};
+  dates.forEach((d,k)=>{
+    if(p!=='day' && d>TODAY) return;
+    const key=keyOf(p,d);
+    if(!map[key]){ map[key]={key, idx:[]}; list.push(map[key]); }
+    map[key].idx.push(k);
+  });
+  return list.filter(P=>P.idx.some(k=>D.vars[st.v].some(a=>a[k]!=null)));
+}
+function countyMean(ci,P){
+  const a=D.vars[st.v][ci]; let s=0,n=0;
+  for(const k of P.idx) if(a[k]!=null){ s+=a[k]; n++; }
+  return n>=Math.min(MIN_DAYS[st.p], P.idx.length) ? {v:s/n, n} : {v:null, n};
+}
+function nationMean(vals){
+  const use = vals.filter((x,ci)=>x!=null && (!st.main || D.counties[ci].region!=='離島'));
+  return use.length ? use.reduce((a,b)=>a+b,0)/use.length : null;
+}
+
+/* ---------- render ---------- */
+function seg(el, items, cur, on){
+  el.innerHTML='';
+  for(const [k,t] of items){ const b=document.createElement('button'); b.textContent=t; if(k===cur) b.className='on'; b.onclick=()=>on(k); el.appendChild(b); }
+}
+function save(){ localStorage.setItem(LS, JSON.stringify({v:st.v,p:st.p,sort:st.sort,main:st.main})); }
+
+function render(){
+  save();
+  seg($('segVar'), Object.entries(VARS).map(([k,o])=>[k,o.name]), st.v, k=>{st.v=k; render();});
+  seg($('segPer'), Object.entries(PERS), st.p, k=>{st.p=k; st.key=null; render();});
+  seg($('segSort'), [['val','依數值'],['reg','依地區']], st.sort, k=>{st.sort=k; render();});
+  $('mainland').checked = st.main;
+
+  const PS = periods(st.p);
+  if(!PS.length) return;
+  let i = PS.findIndex(P=>P.key===st.key);
+  if(i<0){ // default: latest observed period
+    i = PS.length-1;
+    if(st.p==='day') { const t=PS.findIndex(P=>P.key===TODAY); i = t>=0 ? Math.max(0,t-1) : i; }
+    st.key = PS[i].key;
+  }
+  const P = PS[i], prev = PS[i-1];
+  const sel=$('perSel'); sel.innerHTML='';
+  PS.slice().reverse().forEach(Q=>{ const o=document.createElement('option'); o.value=Q.key; o.textContent=plabel(st.p,Q.key)+(isFc(Q)?'・預報':''); if(Q.key===P.key) o.selected=true; sel.appendChild(o); });
+  $('prev').disabled = i===0; $('next').disabled = i===PS.length-1;
+  $('prev').onclick=()=>{st.key=PS[i-1].key; render();};
+  $('next').onclick=()=>{st.key=PS[i+1].key; render();};
+  sel.onchange=()=>{st.key=sel.value; render();};
+
+  const V=VARS[st.v];
+  const cur = D.counties.map((c,ci)=>countyMean(ci,P));
+  const vals = cur.map(x=>x.v);
+  const pv = prev ? D.counties.map((c,ci)=>countyMean(ci,prev).v) : null;
+  const nat = nationMean(vals), natPrev = pv ? nationMean(pv) : null;
+
+  // summary
+  const ok = vals.map((v,ci)=>[v,ci]).filter(x=>x[0]!=null).sort((a,b)=>b[0]-a[0]);
+  const fc = isFc(P);
+  $('sumTitle').innerHTML = V.name+'・'+plabel(st.p,P.key)+' 平均'+(fc?'<span class="badge">預報</span>':'');
+  const stdTxt = V.std && st.p!=='day' ? ok.filter(x=>x[0]<=V.std.v).length+' / '+ok.length : null;
+  const card=(k,v,s,c)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="color:${c||'inherit'}">${v}</div><div class="s">${s||''}</div></div>`;
+  $('stats').innerHTML =
+    card((st.main?'本島':'全台')+'平均', fmt(nat), V.unit+' '+chip(nat)+(natPrev!=null?' '+delta(nat,natPrev):''), null) +
+    card('最高', ok.length? D.counties[ok[0][1]].name : '—', ok.length? fmt(ok[0][0])+' '+V.unit:'', ok.length?color(ok[0][0]):null) +
+    card('最低', ok.length? D.counties[ok[ok.length-1][1]].name : '—', ok.length? fmt(ok[ok.length-1][0])+' '+V.unit:'', ok.length?color(ok[ok.length-1][0]):null) +
+    (stdTxt ? card('低於'+V.std.t.replace(/年平均國家標準 /,'國家年標準 ')+' 的縣市', stdTxt, '僅供參考（年標準用於年平均）') :
+              card('等級分布', levelCounts(vals), '依環境部 AQI 分級門檻'));
+  const days = P.idx.filter(k=>dates[k]<=TODAY || st.p==='day').length, need = periodLen(st.p,P.key);
+  const n0 = Math.max(...cur.map(x=>x.n));
+  $('cov').textContent = st.p==='day' ? '' : '本期已有 '+n0+' / '+need+' 天資料'+(n0<need?'（期間尚未結束或資料起點在期中，平均為已有天數）':'')+'；上一期比較：'+(prev?plabel(st.p,prev.key):'無');
+
+  // ranking
+  $('rankTitle').textContent = '各縣市 '+V.name+' 平均（'+V.unit+'）';
+  let order = D.counties.map((c,ci)=>ci);
+  if(st.sort==='val') order.sort((a,b)=>(vals[b]??-1)-(vals[a]??-1));
+  else order.sort((a,b)=>REG_ORDER.indexOf(D.counties[a].region)-REG_ORDER.indexOf(D.counties[b].region)||a-b);
+  const mx = Math.max(...vals.filter(x=>x!=null), V.br[1]);
+  $('rank').innerHTML = order.map((ci,r)=>{
+    const v=vals[ci], c=D.counties[ci];
+    return `<div class="r"><span class="n">${st.sort==='val'?r+1:''}</span>
+      <span class="nm">${c.name}<small>${c.region}</small></span>
+      <span class="bar"><i style="width:${v==null?0:Math.max(2,v/mx*100)}%;background:${color(v)}"></i></span>
+      <span class="val">${fmt(v)} ${chip(v,true)}</span>
+      <span class="d">${pv?delta(v,pv[ci]):''}</span></div>`;
+  }).join('');
+  $('legend').innerHTML = LV.map(([t,c],j)=>`<span><b style="background:var(${c})"></b>${t}（${j===0?'≤':j===4?'>':'≤'}${j===4?V.br[3]:V.br[j]}）</span>`).join('') +
+    (pv?'<span>右欄：與上一期相比 <span class="up">▲變差</span> <span class="dn">▼改善</span></span>':'');
+
+  // heatmap
+  heatmap(PS,i);
+  $('csv').onclick=()=>downloadCSV(P,vals);
+  windy();
+}
+function isFc(P){ return D.forecastFrom && P.idx.some(k=>dates[k]>=D.forecastFrom); }
+function chip(v,small){ const l=level(v); if(l<0) return ''; const t=LV[l][0]; return `<span class="chip" style="background:var(${LV[l][1]})${small?';font-size:.66rem;padding:0 5px':''}">${small&&t.length>2?(l===2?'敏感':'不健康'):t}</span>`; }
+function delta(a,b){ if(a==null||b==null) return ''; const d=a-b; if(Math.abs(d)<0.05) return '<span style="color:var(--muted)">±0</span>'; return `<span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d).toFixed(1)}</span>`; }
+function levelCounts(vals){ const c=[0,0,0,0,0]; vals.forEach(v=>{const l=level(v); if(l>=0) c[l]++;}); return c.map((n,j)=>n?`<span style="color:var(${LV[j][1]})">${n}</span>`:'').filter(Boolean).join(' / ') || '—'; }
+
+function heatmap(PS,i){
+  const n = HM_N[st.p];
+  let end = Math.min(PS.length, Math.max(i+1, Math.min(PS.length, i+1+Math.floor(n/3))));
+  let start = Math.max(0, end-n); end = Math.min(PS.length, start+n);
+  const cols = PS.slice(start,end);
+  const M = cols.map(P=>D.counties.map((c,ci)=>countyMean(ci,P).v));
+  $('hmTitle').textContent = '各縣市歷期比較・'+VARS[st.v].name+'（'+PERS[st.p]+'）';
+  let h = '<thead><tr><th style="left:0;position:sticky;z-index:2;background:#f7f9fb">縣市</th>' +
+    cols.map(P=>`<th data-k="${P.key}" class="${P.key===st.key?'sel':''}">${plabel(st.p,P.key,true)}${isFc(P)?'<br><span class="badge" style="margin:0">預報</span>':''}</th>`).join('') + '</tr></thead><tbody>';
+  let reg='';
+  const rows = D.counties.map((c,ci)=>ci).sort((a,b)=>REG_ORDER.indexOf(D.counties[a].region)-REG_ORDER.indexOf(D.counties[b].region)||a-b);
+  for(const ci of rows){
+    const c=D.counties[ci];
+    if(c.region!==reg){ reg=c.region; h+=`<tr class="reg"><td class="c">${reg}</td><td colspan="${cols.length}"></td></tr>`; }
+    h += `<tr><td class="c">${c.name}</td>` + cols.map((P,j)=>cell(M[j][ci],P.key)).join('') + '</tr>';
+  }
+  h += `<tr class="avg"><td class="c">${st.main?'本島':'全台'}平均</td>` + cols.map((P,j)=>cell(nationMean(M[j]),P.key)).join('') + '</tr></tbody>';
+  $('hm').innerHTML = h;
+  $('hm').querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{ st.key=el.dataset.k; render(); });
+  const w=$('hm').parentElement; const s=$('hm').querySelector('th.sel'); if(s) w.scrollLeft = s.offsetLeft - w.clientWidth/2;
+}
+function cell(v,key){
+  const c=color(v); const sel=key===st.key?' sel':'';
+  return `<td class="v${sel}" data-k="${key}" style="background:${v==null?'#fff':hexA(c,.55)}">${fmt(v)}</td>`;
+}
+function hexA(hex,a){ const h=hex.replace('#',''); const n=parseInt(h.length===3?h.split('').map(x=>x+x).join(''):h,16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+
+function downloadCSV(P,vals){
+  const V=VARS[st.v];
+  const rows=[['縣市','地區',V.name+' ('+V.unit+')','等級']];
+  D.counties.forEach((c,ci)=>rows.push([c.name,c.region,vals[ci]==null?'':vals[ci].toFixed(1),level(vals[ci])<0?'':LV[level(vals[ci])][0]]));
+  rows.push([(st.main?'本島':'全台')+'平均','',fmt(nationMean(vals)),'']);
+  const blob=new Blob(['﻿'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`空品_${V.name.split(' ')[0]}_${PERS[st.p]}_${P.key}.csv`; a.click();
+}
+
+const WOV = {pm2_5:'pm2p5', pm10:'pm10', ozone:'go3', nitrogen_dioxide:'no2'};
+let lastW='';
+function windy(){
+  const ov = WOV[st.v];
+  $('wLink').href = `https://www.windy.com/?${ov},surface,23.700,120.950,7`;
+  if(lastW===ov) return; lastW=ov;
+  $('windy').src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=7&overlay=${ov}&product=cams&level=surface&lat=23.7&lon=120.95`;
+}
+
+$('mainland').onchange=e=>{ st.main=e.target.checked; render(); };
+load().then(render).catch(e=>{ $('msg').textContent='資料載入失敗：'+e.message; console.error(e); });
+</script>
+</body>
+</html>
